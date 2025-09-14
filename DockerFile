@@ -1,0 +1,37 @@
+# Use official Python image
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies (if needed)
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip and install Python dependencies
+COPY requirements.txt .
+RUN pip install --upgrade pip
+RUN pip install -r requirements.txt
+
+# Copy project files
+COPY . .
+
+# Expose port (adjust based on framework)
+EXPOSE 8000
+
+# Set default command (adjust based on your framework)
+# Django:
+# CMD ["gunicorn", "myproject.wsgi:application", "--bind", "0.0.0.0:8000"]
+# Flask:
+# CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:8000"]
+# Streamlit:
+# CMD ["streamlit", "run", "app.py", "--server.port=8000", "--server.address=0.0.0.0"]
+
+# Example for Django project:
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
